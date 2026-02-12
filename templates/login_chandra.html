@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login Gudang Barang Barcode</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary:#6366f1;
+    --primary-hover:#4f46e5;
+    --bg:#f3f4f6;
+    --card-bg:#ffffff;
+    --text:#1f2937;
+    --input-bg:#ffffff;
+    --border:#d1d5db;
+}
+
+body.dark {
+    --bg:#0f172a;
+    --card-bg:#1e293b;
+    --text:#e5e7eb;
+    --input-bg:#1e293b;
+    --border:#334155;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',sans-serif;}
+body{
+    background: var(--bg);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color: var(--text);
+    transition:0.3s;
+}
+
+/* Card */
+.container { width:100%; max-width:450px; padding:20px; }
+.card{
+    background: var(--card-bg);
+    padding: 55px 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    text-align:center;
+    position:relative;
+    border:4px solid var(--primary);
+    transition:0.3s;
+}
+.card h2{
+    margin-bottom:35px;
+    color: var(--primary);
+    font-size: 1.7em;
+    font-weight:700;
+}
+
+/* Inputs */
+label{
+    display:block;
+    text-align:left;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:6px;
+}
+.input-group{
+    position: relative;
+}
+input{
+    width:100%;
+    padding:14px;
+    margin-bottom:10px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--input-bg);
+    color: var(--text);
+    font-size:14px;
+    transition:0.3s;
+}
+input:focus{
+    outline:none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.2);
+}
+
+/* Show/Hide Password Button */
+.show-hide-btn{
+    display:inline-block;
+    font-size:13px;
+    color:var(--primary);
+    font-weight:600;
+    cursor:pointer;
+    margin-bottom:20px;
+    text-decoration:underline;
+    background:none;
+    border:none;
+    padding:0;
+}
+
+/* Button */
+button{
+    width:100%;
+    padding:16px;
+    background: linear-gradient(135deg,#6366f1,#4f46e5);
+    border:none;
+    color:#fff;
+    border-radius:12px;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover{
+    transform:translateY(-2px);
+    opacity:0.9;
+}
+
+/* Alert */
+.alert{
+    padding:12px;
+    border-radius:10px;
+    font-size:14px;
+    margin-bottom:15px;
+    text-align:center;
+}
+.alert.success{background:#dcfce7;color:#166534;}
+.alert.error{background:#fee2e2;color:#991b1b;}
+body.dark .alert.success{background:#064e3b;color:#6ee7b7;}
+body.dark .alert.error{background:#7f1d1d;color:#fecaca;}
+
+/* Dark Mode Toggle */
+.toggle-wrapper{
+    position:absolute;
+    top:20px;
+    right:20px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+    gap:8px;
+}
+.switch{
+    position: relative;
+    width:50px;
+    height:26px;
+}
+.switch input{
+    opacity:0;
+    width:0;
+    height:0;
+}
+.slider{
+    position:absolute;
+    cursor:pointer;
+    top:0; left:0; right:0; bottom:0;
+    background:#ccc;
+    border-radius:34px;
+    transition:0.4s;
+}
+.slider:before{
+    position:absolute;
+    content:"🌙";
+    height:22px; width:22px;
+    left:2px; bottom:2px;
+    background:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:14px;
+    transition:0.4s;
+}
+input:checked + .slider{
+    background:#4f46e5;
+}
+input:checked + .slider:before{
+    transform:translateX(24px);
+    content:"☀️";
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <!-- Toggle Dark Mode -->
+        <label class="toggle-wrapper">
+            <div class="switch">
+                <input type="checkbox" id="darkModeToggle">
+                <span class="slider"></span>
+            </div>
+            <span>Dark Mode</span>
+        </label>
+
+        <h2>Login Gudang Barang</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert {{ 'success' if cat=='success' else 'error' }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/">
+            <label>Username</label>
+            <input type="text" name="username_chandra" placeholder="Masukkan username" required>
+
+            <label>Password</label>
+            <div class="input-group" style="position:relative;">
+                <input type="password" id="password_chandra" name="password_chandra" placeholder="Masukkan password" required style="padding-right:60px;">
+                <span id="togglePasswordBtn" onclick="togglePassword()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#6366f1;font-weight:600;user-select:none;
+                ">Show</span>
+            </div>
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Dark Mode
+const toggle = document.getElementById("darkModeToggle");
+toggle.addEventListener("change", ()=>{
+    document.body.classList.toggle("dark", toggle.checked);
+    localStorage.setItem("theme", toggle.checked ? "dark" : "light");
+});
+if(localStorage.getItem("theme") === "dark"){
+    document.body.classList.add("dark");
+    toggle.checked = true;
+}
+
+// Show/Hide Password
+function togglePassword(){
+    const pass = document.getElementById("password_chandra");
+    const btn = document.getElementById("togglePasswordBtn");
+    if(pass.type === "password"){
+        pass.type = "text";
+        btn.innerText = "Hide";
+    } else {
+        pass.type = "password";
+        btn.innerText = "Show";
+    }
+}
+</script>
+</body>
+</html>

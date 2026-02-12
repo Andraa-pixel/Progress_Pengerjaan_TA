@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Edit Barang | Gudang</title>
+<style>
+body { font-family: sans-serif; padding:20px; background:#f9fafb; }
+form { background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); max-width:500px; }
+label { display:block; margin-top:10px; }
+input, select { width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc; }
+button { margin-top:15px; padding:10px 15px; background:#5b4b8a; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+button:hover { background:#7864b1; }
+</style>
+</head>
+<body>
+
+<h2>✏️ Edit Barang</h2>
+
+<form method="post">
+    <label>Nama Barang</label>
+    <input type="text" name="nama_barang_chandra" value="{{ barang.nama_barang_chandra }}" required>
+
+    <label>Jenis Barang</label>
+    <select name="jenis_barang_chandra" required>
+        <option value="makanan" {% if barang.jenis_barang_chandra=='makanan' %}selected{% endif %}>Makanan</option>
+        <option value="minuman" {% if barang.jenis_barang_chandra=='minuman' %}selected{% endif %}>Minuman</option>
+        <option value="pakaian" {% if barang.jenis_barang_chandra=='pakaian' %}selected{% endif %}>Pakaian</option>
+        <option value="elektronik" {% if barang.jenis_barang_chandra=='elektronik' %}selected{% endif %}>Elektronik</option>
+    </select>
+
+    <button type="submit">💾 Simpan Perubahan</button>
+</form>
+
+</body>
+</html>

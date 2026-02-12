@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Data Barang | Gudang Admin</title>
+<style>
+:root{
+    --primary:#5b4b8a;
+    --primary-hover:#7864b1;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --bg:#f3f4f6;
+    --card:#ffffff;
+    --text:#1f2937;
+    --radius:14px;
+    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --shadow-hover:0 18px 40px rgba(0,0,0,.15);
+}
+
+/* Reset */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;}
+
+/* SIDEBAR */
+.sidebar{
+    width:230px; height:100vh; position:fixed;
+    background:linear-gradient(180deg,#5b4b8a,#3f3370);
+    color:#fff; padding:22px 16px; transition: background .3s;
+}
+.sidebar h2{margin-bottom:30px;font-size:1.5em;text-align:center;letter-spacing:1px;}
+.sidebar a{
+    display:flex;align-items:center;gap:8px;color:#fff;
+    padding:12px 14px;margin-bottom:10px;border-radius:12px;
+    text-decoration:none;transition:.3s;font-size:0.95em;
+}
+.sidebar a:hover{background:rgba(255,255,255,0.15);transform:translateX(8px);}
+
+/* MAIN */
+.main{margin-left:230px;padding:25px;min-height:100vh;transition:margin .3s;}
+
+/* TOPBAR SETTING */
+.topbar-setting{position: fixed; top: 20px; right: 20px; z-index: 1000; user-select: none;}
+.topbar-setting span{
+    background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 999px;
+    cursor: pointer; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s, background .2s;
+}
+.topbar-setting span:hover{
+    transform: translateY(-1px); box-shadow: var(--shadow-hover); background: var(--primary-hover);
+}
+.topbar-dropdown{
+    position: absolute; top:44px; right:0; display:none; flex-direction: column;
+    min-width:170px; background:#fff; border-radius:12px; box-shadow:0 14px 30px rgba(0,0,0,.18); overflow:hidden;
+}
+.topbar-dropdown a, .topbar-dropdown button{
+    all: unset; padding:12px 16px; cursor:pointer; color:var(--text); font-size:.9em; transition:background .2s, color .2s;
+}
+.topbar-dropdown a:hover, .topbar-dropdown button:hover{background:var(--primary-hover); color:#fff;}
+
+/* CARD */
+.card{background:var(--card); padding:20px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:25px; transition: background .3s,color .3s;}
+.card h3{margin-bottom:15px;color:var(--primary);}
+
+/* FILTER */
+.filter-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;}
+.filter-form select{padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#fff;color:#000;transition:all .3s;}
+.filter-form button{padding:8px 16px;border:none;border-radius:6px;background:var(--primary);color:#fff;cursor:pointer;transition:.3s;}
+.filter-form button:hover{background:var(--primary-hover);}
+
+/* TABLE */
+.table-wrapper{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.95em;}
+th,td{padding:12px;text-align:center;border-bottom:1px solid #e5e7eb;transition:background .3s,color .3s;}
+th{background:#f3f4f6;font-weight:600;}
+tr:hover{background:rgba(91,75,138,0.05);}
+.badge{padding:4px 10px;border-radius:12px;font-weight:600;font-size:0.85em;display:inline-block;}
+
+/* BUTTONS */
+.aksi{display:flex;gap:8px;justify-content:center;}
+.btn{border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85em;transition:all .3s;display:flex;align-items:center;gap:4px;}
+.btn-edit{background:#fbbf24;color:#1f2937;}
+.btn-edit:hover{background:#f59e0b;transform:translateY(-2px);}
+.btn-delete{background:var(--danger);color:white;}
+.btn-delete:hover{background:#dc2626;transform:translateY(-2px);}
+
+/* ALERT */
+.alert{padding:12px 15px;border-radius:var(--radius);margin-bottom:15px;font-weight:500;text-align:center;color:#fff;}
+.alert.success{background:var(--success);}
+.alert.error{background:var(--danger);}
+
+/* DARK MODE */
+body.dark{
+    --primary:#1f2937;
+    --primary-hover:#374151;
+    --success:#22c55e;
+    --success-hover:#16a34a;
+    --danger:#ef4444;
+    --danger-hover:#dc2626;
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#e5e7eb;
+}
+body.dark .sidebar{background:#020617;}
+body.dark .card{background:#020617;color:var(--text);}
+body.dark th{background:#1e293b;color:#cbd5f5;}
+body.dark td{color:#e5e7eb;}
+body.dark tr:hover{background:#374151;}
+body.dark .topbar-dropdown{background:#1e293b;color:#e5e7eb;}
+body.dark .topbar-dropdown a, body.dark .topbar-dropdown button{color:#e5e7eb;}
+body.dark .topbar-dropdown a:hover, body.dark .topbar-dropdown button:hover{background:#374151;color:#fff;}
+body.dark input, body.dark select{background:#1e293b;color:#e5e7eb;border:1px solid #334155;}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+    .sidebar{width:0;overflow:hidden;}
+    .main{margin-left:0;}
+}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Gudang Barang Barcode</h2>
+    <a href="/dashboard_admin_chandra">Dashboard</a>
+    <a href="/barang_chandra">Data Barang</a>
+    <a href="/transaksi_admin_chandra">Scan</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <h2>📦 Data Barang Gudang</h2>
+
+    <!-- TOPBAR SETTING -->
+    <div class="topbar-setting">
+        <span onclick="toggleDropdown(event)">⚙ Setting</span>
+        <div class="topbar-dropdown" id="settingDropdown" onclick="event.stopPropagation()">
+            <a href="/logout">Logout</a>
+            <a href="#" onclick="toggleDarkMode()">🌙 Dark / Light Mode</a>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="card">
+        <h3>Filter Barang</h3>
+        <form method="get" class="filter-form">
+            <select name="jenis">
+                <option value="">-- Semua Jenis --</option>
+                <option value="makanan" {{ 'selected' if request.args.get('jenis')=='makanan' else '' }}>Makanan</option>
+                <option value="minuman" {{ 'selected' if request.args.get('jenis')=='minuman' else '' }}>Minuman</option>
+                <option value="pakaian" {{ 'selected' if request.args.get('jenis')=='pakaian' else '' }}>Pakaian</option>
+                <option value="elektronik" {{ 'selected' if request.args.get('jenis')=='elektronik' else '' }}>Elektronik</option>
+            </select>
+            <select name="tahun">
+                <option value="">-- Semua Tahun --</option>
+                {% for t in tahun_list %}
+                <option value="{{ t }}" {{ 'selected' if request.args.get('tahun')==t|string else '' }}>{{ t }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Tampilkan</button>
+        </form>
+    </div>
+
+    <!-- TABEL -->
+    <div class="card">
+        <h3>Daftar Barang</h3>
+
+        <!-- NOTIF -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat,msg in messages %}
+            <div class="alert {{ 'success' if cat=='success' else 'error' }}">
+                {{ msg }}
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="table-wrapper">
+            <table>
+                <tr>
+                    <th>Barcode</th>
+                    <th>Nama Barang</th>
+                    <th>Kode Barcode</th>
+                    <th>Jenis</th>
+                    <th>Stok</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+                {% if barang|length == 0 %}
+                <tr><td colspan="7">Data barang tidak ditemukan</td></tr>
+                {% endif %}
+                {% for b in barang %}
+                <tr>
+                    <td>
+                        {% if b.barcode_chandra %}
+                        <img src="{{ url_for('static', filename='barcode/' ~ b.barcode_chandra ~ '.png') }}" width="120" alt="Barcode {{ b.barcode_chandra }}">
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ b.nama_barang_chandra }}</td>
+                    <td><strong>{{ b.barcode_chandra }}</strong></td>
+                    <td>{{ b.jenis_barang_chandra }}</td>
+                    <td><strong>{{ b.stok_chandra }}</strong></td>
+                    <td>
+                        {% if b.status_barang_chandra == 'AKTIF' %}
+                        <span style="color:green;font-weight:bold">AKTIF</span>
+                        {% else %}
+                        <span style="color:red;font-weight:bold">NONAKTIF</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="aksi">
+                            <a href="/edit_barang_chandra/{{ b.id_barang_chandra }}" class="btn btn-edit">✏️ Edit</a>
+                            <form action="/hapus_barang_chandra/{{ b.id_barang_chandra }}" method="post" onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
+                                <button type="submit" class="btn btn-delete">🗑️ Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ===== DROPDOWN ===== */
+function toggleDropdown(e){
+    e.stopPropagation();
+    const dropdown=document.getElementById('settingDropdown');
+    dropdown.style.display=dropdown.style.display==="flex"?"none":"flex";
+    dropdown.style.flexDirection="column";
+}
+document.addEventListener("click",()=>document.getElementById("settingDropdown").style.display="none");
+
+/* ===== DARK MODE ===== */
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+</script>
+</body>
+</html>

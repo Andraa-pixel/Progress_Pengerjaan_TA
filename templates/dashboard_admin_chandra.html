@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Admin | Gudang</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+    --primary:#5b4b8a;
+    --primary-hover:#7864b1;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --bg:#f3f4f6;
+    --card:#ffffff;
+    --text:#1f2937;
+    --radius:14px;
+    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --shadow-hover:0 18px 40px rgba(0,0,0,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--text);}
+.sidebar{
+    width:230px;
+    height:100vh;
+    position:fixed;
+    background:linear-gradient(180deg,#5b4b8a,#3f3370);
+    color:#fff;
+    padding:22px 16px;
+}
+.sidebar h2{margin-bottom:30px;font-size:1.5em;text-align:center;letter-spacing:1px;}
+.sidebar a{
+    display:flex;align-items:center;gap:8px;color:#fff;
+    padding:12px 14px;margin-bottom:10px;border-radius:12px;
+    text-decoration:none;transition:.3s;font-size:0.95em;
+}
+.sidebar a:hover{background:rgba(255,255,255,0.15);transform:translateX(8px);}
+.main{margin-left:230px;padding:25px;min-height:100vh;}
+.topbar-setting{position: fixed; top: 20px; right: 20px; z-index: 1000; user-select: none;}
+.topbar-setting span{
+    background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 999px;
+    cursor: pointer; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.topbar-setting span:hover{
+    transform: translateY(-1px); box-shadow: var(--shadow-hover); background: var(--primary-hover);
+}
+.topbar-dropdown{
+    position: absolute; top:44px; right:0; display:none; flex-direction: column;
+    min-width:170px; background:#fff; border-radius:12px; box-shadow:0 14px 30px rgba(0,0,0,.18); overflow:hidden; z-index:1001;
+}
+.topbar-dropdown a, .topbar-dropdown button{
+    all: unset; padding:12px 16px; cursor:pointer; color:var(--text); font-size:.9em; transition:background .2s, color .2s;
+}
+.topbar-dropdown a:hover, .topbar-dropdown button:hover{background:var(--primary-hover); color:#fff;}
+.stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+    margin:25px 0;
+}
+.stat{
+    padding:22px;
+    color:#fff;
+    border-radius:var(--radius);
+    text-align:left;
+    box-shadow:var(--shadow);
+    transition:.3s;
+}
+.stat:hover{transform:translateY(-5px) scale(1.02); box-shadow:var(--shadow-hover);}
+.stat h3{font-size:0.9em;opacity:.9;}
+.stat h2{font-size:2em;margin-top:6px;}
+.primary{background:linear-gradient(135deg,#7864b1,#5b4b8a);}
+.success{background:linear-gradient(135deg,#34d399,#22c55e);}
+.danger{background:linear-gradient(135deg,#f87171,#ef4444);}
+.card{background:var(--card);padding:22px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px;}
+.card h3{margin-bottom:15px;color:var(--primary);}
+.table-wrapper{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.9em;}
+th,td{padding:12px;border-bottom:1px solid #e5e7eb;}
+th{background:#f8fafc;text-align:left;}
+tr:hover{background:#f3f4f6;}
+.btn-add{background:#22c55e;color:#fff;padding:8px 14px;border:none;border-radius:10px;cursor:pointer;}
+.btn-add:hover{background:#16a34a;}
+.btn-delete{background:#ef4444;color:#fff;padding:6px 10px;border:none;border-radius:8px;cursor:pointer;}
+.btn-delete:hover{background:#dc2626;}
+.chart-container{height:320px;}
+body.dark{--primary:#1f2937;--primary-hover:#374151;--success:#22c55e;--success-hover:#16a34a;--danger:#ef4444;--danger-hover:#dc2626;--bg:#0f172a;--card:#1e293b;--text:#e5e7eb;}
+body.dark .sidebar{background:#020617;}
+body.dark .card{background:#020617;color:var(--text);}
+body.dark th{background:#020617;color:#cbd5f5;}
+body.dark td{color:#e5e7eb;}
+body.dark tr:hover{background:#1e293b;}
+body.dark .topbar-dropdown{background:#020617;color:#fff;}
+body.dark .topbar-dropdown a{color:#e5e7eb;}
+body.dark .topbar-dropdown a:hover{background:#1e293b;}
+body.dark input, body.dark select{background:#020617;color:#e5e7eb;border:1px solid #334155;}
+body.dark canvas{background:#020617;border-radius:10px;}
+@media (max-width:768px){.sidebar{position:relative;width:100%;height:auto;display:flex;gap:10px;}.main{margin-left:0;}}
+@keyframes dropdownFade{from{opacity:0;transform:translateY(-6px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>Gudang Barang</h2>
+    <a href="/dashboard_admin_chandra">Dashboard</a>
+    <a href="/barang_chandra">Data Barang</a>
+    <a href="/transaksi_admin_chandra">Scan</a>
+</div>
+
+<div class="main">
+<h1>Dashboard Admin</h1>
+
+    <div class="topbar-setting">
+        <span onclick="toggleDropdown(event)">⚙ Setting</span>
+        <div class="topbar-dropdown" id="settingDropdown" onclick="event.stopPropagation()">
+            <a href="/profile_admin_chandra">Profil Saya</a>
+            <a href="/logout">Logout</a>
+            <button onclick="toggleDarkMode()">🌙 Dark / Light Mode</button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- STAT GRID -->
+    <div class="stat-grid">
+        <div class="stat primary">
+            <h3>Total Barang</h3>
+            <h2>{{ total_barang }}</h2>
+        </div>
+        <div class="stat success">
+            <h3>Barang Masuk</h3>
+            <h2>{{ masuk }}</h2>
+        </div>
+        <div class="stat danger">
+            <h3>Barang Keluar</h3>
+            <h2>{{ keluar }}</h2>
+        </div>
+    </div>
+
+    <!-- GRAFIK TOTAL TRANSAKSI -->
+    <div class="card">
+        <h3>Grafik Transaksi Masuk & Keluar</h3>
+        <select id="filterTransaksi" style="margin-bottom:10px;padding:6px 12px;border-radius:6px;border:1px solid #ccc;">
+            <option value="hari" selected>Hari Ini</option>
+            <option value="minggu">Seminggu</option>
+            <option value="bulan">Sebulan</option>
+            <option value="tahun">Setahun</option>
+        </select>
+        <div class="chart-container">
+            <canvas id="lineChart"></canvas>
+        </div>
+    </div>
+
+    <!-- GRAFIK PER JENIS -->
+    <div class="card">
+        <h3>Grafik Barang Masuk & Keluar per Jenis</h3>
+        <select id="filterJenisPeriode" style="margin-bottom:10px;padding:6px 12px;border-radius:6px;border:1px solid #ccc;">
+            <option value="hari" selected>Hari Ini</option>
+            <option value="minggu">Seminggu</option>
+            <option value="bulan">Sebulan</option>
+            <option value="tahun">Setahun</option>
+        </select>
+        <div class="chart-container" style="height:350px;">
+            <canvas id="jenisMasukKeluarChart" style="height:350px;"></canvas>
+        </div>
+    </div>
+
+    <!-- TABEL USER -->
+    <div class="card">
+    <h3>Daftar User/Admin</h3>
+    <form id="tambahUserForm" style="margin-bottom:15px;display:flex;flex-wrap:wrap;gap:8px;">
+        <input type="text" name="username_chandra" placeholder="Username" required>
+        <input type="password" name="password_chandra" placeholder="Password" required>
+        <select name="role_chandra">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button type="submit" class="btn-add">Tambah</button>
+    </form>
+    <p id="tambahUserMsg" style="color:red;margin-bottom:10px;"></p>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th><th>Username</th><th>Role</th><th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody">
+            {% for u in data_users %}
+            <tr id="userRow{{ u.id_user_chandra }}">
+                <td>{{ loop.index }}</td>
+                <td>{{ u.username_chandra }}</td>
+                <td>
+                    {% if u.role_chandra=='admin' %}
+                        <span style="background:#5b4b8a;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;">Admin</span>
+                    {% else %}
+                        <span style="background:#22c55e;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;">User</span>
+                    {% endif %}
+                </td>
+                <td><button class="btn-delete" onclick="hapusUser({{ u.id_user_chandra }})">Hapus</button></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <!-- TABEL AKTIVITAS LOGIN -->
+    <div class="card">
+    <h3>Aktivitas Login Terakhir</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th><th>Username</th><th>Status</th><th>Waktu Login</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in activity %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ a.username_chandra }}</td>
+                <td>{{ a.status }}</td>
+                <td>{{ a.waktu_login }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<script>
+/* ===== DROPDOWN ===== */
+function toggleDropdown(e){
+    e.stopPropagation();
+    const dropdown=document.getElementById('settingDropdown');
+    dropdown.style.display=dropdown.style.display==="flex"?"none":"flex";
+    dropdown.style.flexDirection="column";
+}
+document.addEventListener("click",()=>document.getElementById("settingDropdown").style.display="none");
+
+/* ================= DARK MODE ================= */
+function toggleDarkMode(){document.body.classList.toggle("dark");localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");}
+if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+
+/* ================= AJAX HAPUS USER ================= */
+async function hapusUser(id){
+    if(!confirm("Yakin ingin menghapus user ini?")) return;
+    try{await fetch(`/hapus_user_chandra/${id}`,{method:'POST'}); document.getElementById('userRow'+id)?.remove();}
+    catch(err){alert("Gagal hapus user!"); console.error(err);}
+}
+
+/* ================= AJAX TAMBAH USER ================= */
+document.getElementById('tambahUserForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    try{
+        const formData = new FormData(this);
+        const res = await fetch('/tambah_user_chandra',{method:'POST',body:formData});
+        const data = await res.json();
+        const msg = document.getElementById('tambahUserMsg');
+        if(data.status==="success"){msg.style.color="green";msg.textContent="User berhasil ditambahkan!"; location.reload();}
+        else{msg.style.color="red";msg.textContent=data.message || "Gagal tambah user";}
+    }catch(err){alert("Server error saat tambah user"); console.error(err);}
+});
+
+/* ================= GRAFIK TOTAL TRANSAKSI ================= */
+let lineChart=null;
+async function renderTransaksi(periode="hari"){
+    try{
+        const res=await fetch(`/api_transaksi_chandra?periode_chandra=${periode}`);
+        const data=await res.json();
+        const ctx=document.getElementById("lineChart").getContext("2d");
+
+        if(lineChart) lineChart.destroy();
+
+        const gradMasuk=ctx.createLinearGradient(0,0,0,300);
+        gradMasuk.addColorStop(0,"rgba(16,185,129,0.5)");
+        gradMasuk.addColorStop(1,"rgba(16,185,129,0)");
+
+        const gradKeluar=ctx.createLinearGradient(0,0,0,300);
+        gradKeluar.addColorStop(0,"rgba(239,68,68,0.5)");
+        gradKeluar.addColorStop(1,"rgba(239,68,68,0)");
+
+        lineChart=new Chart(ctx,{
+            type:"line",
+            data:{labels:data.labels,datasets:[
+                {label:"Masuk",data:data.masuk,borderColor:"#10b981",backgroundColor:gradMasuk,fill:true,tension:0.4},
+                {label:"Keluar",data:data.keluar,borderColor:"#ef4444",backgroundColor:gradKeluar,fill:true,tension:0.4}
+            ]},
+            options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"top"}},scales:{y:{beginAtZero:true,title:{display:true,text:"Jumlah Barang"}},x:{title:{display:true,text:"Periode"}}}}
+        });
+    }catch(err){console.error("Error renderTransaksi:",err);}
+}
+document.getElementById("filterTransaksi").addEventListener("change",function(){renderTransaksi(this.value);});
+renderTransaksi();
+
+/* ================= GRAFIK PER JENIS ================= */
+let jenisMasukKeluarChart = null;
+
+async function renderJenisMasukKeluarChart(periode = "hari") {
+    try {
+        const res = await fetch(`/api_transaksi_per_jenis_chandra?periode_chandra=${periode}`);
+        const data = await res.json();
+
+        if (!data.labels || !data.masuk || !data.keluar) return;
+
+        const ctx = document.getElementById("jenisMasukKeluarChart").getContext("2d");
+
+        // Hapus chart lama
+        if (jenisMasukKeluarChart) jenisMasukKeluarChart.destroy();
+
+        jenisMasukKeluarChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: data.labels,
+                datasets: [
+                    {
+                        label: "Masuk",
+                        data: data.masuk,
+                        backgroundColor: "#10b981",
+                        borderRadius: 8,
+                        animations: {
+                            y: {
+                                from: 0,
+                                easing: 'easeOutBounce',
+                                duration: 3000
+                            }
+                        }
+                    },
+                    {
+                        label: "Keluar",
+                        data: data.keluar,
+                        backgroundColor: "#ef4444",
+                        borderRadius: 8,
+                        animations: {
+                            y: {
+                                from: 0,
+                                easing: 'easeOutBounce',
+                                duration: 3000
+                            }
+                        }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "top" },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: "Jumlah Barang" }
+                    },
+                    x: {
+                        title: { display: true, text: "Jenis Barang" }
+                    }
+                }
+            }
+        });
+    } catch (err) {
+        console.error("Error renderJenisMasukKeluarChart:", err);
+    }
+}
+
+// Event listener filter
+document.getElementById("filterJenisPeriode").addEventListener("change", function() {
+    renderJenisMasukKeluarChart(this.value);
+});
+
+// Render chart awal
+renderJenisMasukKeluarChart("hari");
+
+</script>
+</body>
+</html>

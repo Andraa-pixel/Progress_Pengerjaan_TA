@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Profil Saya | Admin</title>
+<style>
+:root {
+    --primary: #5b4b8a;
+    --primary-hover: #7864b1;
+    --bg: #f4f6fc;
+    --card: #ffffff;
+    --text: #1f2937;
+    --subtext: #6b7280;
+    --input-bg: #f9fafb;
+    --border: #e5e7eb;
+    --radius: 20px;
+    --shadow: 0 12px 30px rgba(0,0,0,.12);
+    --transition: 0.3s;
+}
+
+/* DARK MODE VARIABLES */
+body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e5e7eb;
+    --subtext: #a1a1aa;
+    --input-bg: #1e293b;
+    --border: #334155;
+    --primary-hover: #8b5cf6;
+}
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 20px;
+}
+
+/* PROFILE CARD */
+.profile-card {
+    max-width: 700px;
+    margin: auto;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    text-align: center;
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+    padding-bottom: 40px;
+}
+.profile-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 50px rgba(0,0,0,.15);
+}
+
+/* HEADER */
+.profile-card h2 {
+    background: var(--primary);
+    color: #fff;
+    padding: 30px 20px;
+    font-size: 2em;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.2);
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+}
+
+/* FOTO PROFIL */
+.profile-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 5px solid var(--primary);
+    margin: 25px auto;
+    object-fit: cover;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.profile-photo:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+/* FORM UPLOAD FOTO MODERN */
+.upload-form {
+    margin: 20px auto 35px;
+    text-align: center;
+}
+.upload-form input[type="file"] {
+    display: none;
+}
+.upload-form label {
+    display: inline-block;
+    padding: 14px 35px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    color: #fff;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+    transition: all var(--transition);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.upload-form label:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+}
+
+/* optional: tampilan file yang dipilih */
+.upload-form input[type="file"]:valid + label::after {
+    content: " ✔ File Dipilih";
+    margin-left: 10px;
+    font-size: 0.9rem;
+    color: #34d399;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+/* TABEL PROFIL */
+.profile-card table {
+    width: 90%;
+    margin: auto;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    margin-bottom: 30px;
+    font-size: 1rem;
+    transition: all var(--transition);
+}
+.profile-card table th,
+.profile-card table td {
+    padding: 14px 22px;
+    text-align: left;
+    transition: background var(--transition), color var(--transition);
+}
+.profile-card table th {
+    background: var(--input-bg);
+    font-weight: 600;
+    color: var(--subtext);
+    border-radius: 10px 0 0 10px;
+}
+.profile-card table td {
+    background: var(--bg);
+    border-radius: 0 10px 10px 0;
+    font-weight: 500;
+    color: var(--text);
+}
+.profile-card table tr:hover td {
+    background: rgba(120, 80, 220, 0.1);
+}
+
+/* BUTTON KEMBALI */
+.btn-back {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 30px;
+    text-decoration: none;
+    color: #fff;
+    background: var(--primary);
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all var(--transition);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+.btn-back:hover {
+    background: var(--primary-hover);
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,.2);
+}
+
+/* Dark Mode Toggle */
+.toggle-wrapper{
+    position:absolute;
+    top:20px;
+    right:20px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+    gap:8px;
+}
+.switch{
+    position: relative;
+    width:50px;
+    height:26px;
+}
+.switch input{
+    opacity:0;
+    width:0;
+    height:0;
+}
+.slider{
+    position:absolute;
+    cursor:pointer;
+    top:0; left:0; right:0; bottom:0;
+    background:#ccc;
+    border-radius:34px;
+    transition:0.4s;
+}
+.slider:before{
+    position:absolute;
+    content:"🌙";
+    height:22px; width:22px;
+    left:2px; bottom:2px;
+    background:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:14px;
+    transition:0.4s;
+}
+input:checked + .slider{
+    background:#4f46e5;
+}
+input:checked + .slider:before{
+    transform:translateX(24px);
+    content:"☀️";
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+    .profile-card h2 { font-size:1.5em; padding:20px; }
+    .profile-photo { width:130px; height:130px; }
+    .upload-form label { padding:10px 22px; font-size:0.85rem; }
+    .profile-card table th, .profile-card table td { padding:10px 15px; font-size:0.9rem; }
+    .btn-back { padding:10px 22px; font-size:0.9rem; }
+}
+</style>
+</head>
+<body>
+<div class="profile-card">
+    <!-- Toggle Dark Mode -->
+        <label class="toggle-wrapper">
+            <div class="switch">
+                <input type="checkbox" id="darkModeToggle">
+                <span class="slider"></span>
+            </div>
+            <span>Dark Mode</span>
+        </label>
+
+    <h2>Profil Saya</h2>
+
+    <!-- FOTO PROFIL -->
+    <img src="{{ foto_chandra or '/static/img/default-avatar.png' }}" alt="Foto Profil" class="profile-photo">
+
+    <!-- FORM UPLOAD FOTO PROFIL -->
+    <form action="/upload_foto_admin" method="POST" enctype="multipart/form-data">
+        <input type="file" name="foto_profile_admin" id="fotoProfil" accept="image/*">
+        <button type="submit">Upload Foto</button>
+    </form>
+    <!-- TABEL PROFIL -->
+    <table>
+        <tr>
+            <th>Username</th>
+            <td>{{ username_chandra }}</td>
+        </tr>
+        <tr>
+            <th>Role</th>
+            <td>{{ role_chandra }}</td>
+        </tr>
+    </table>
+
+    <!-- BUTTON KEMBALI -->
+    <a href="/dashboard_admin_chandra" class="btn-back">⬅️ Kembali ke Dashboard</a>
+</div>
+<script>
+// Dark Mode
+const toggle = document.getElementById("darkModeToggle");
+toggle.addEventListener("change", ()=>{
+    document.body.classList.toggle("dark", toggle.checked);
+    localStorage.setItem("theme", toggle.checked ? "dark" : "light");
+});
+if(localStorage.getItem("theme") === "dark"){
+    document.body.classList.add("dark");
+    toggle.checked = true;
+}
+</script>
+</body>
+</html>

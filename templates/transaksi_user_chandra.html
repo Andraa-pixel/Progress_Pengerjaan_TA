@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Transaksi Barang | Gudang </title>
+<script src="https://unpkg.com/@ericblade/quagga2/dist/quagga.min.js"></script>
+<style>
+:root{
+    --primary:#5b4b8a;
+    --primary-hover:#7864b1;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --bg:#f3f4f6;
+    --card:#ffffff;
+    --text:#1f2937;
+    --radius:14px;
+    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --shadow-hover:0 18px 40px rgba(0,0,0,.15);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--text);}
+
+.sidebar{
+    width:230px;
+    height:100vh;
+    position:fixed;
+    background:linear-gradient(180deg,#5b4b8a,#3f3370);
+    color:#fff;
+    padding:22px 16px;
+}
+.sidebar h2{margin-bottom:30px;font-size:1.5em;text-align:center;letter-spacing:1px;}
+.sidebar a{
+    display:flex;align-items:center;gap:8px;color:#fff;
+    padding:12px 14px;margin-bottom:10px;border-radius:12px;
+    text-decoration:none;transition:.3s;font-size:0.95em;
+}
+.sidebar a:hover{background:rgba(255,255,255,0.15);transform:translateX(8px);}
+
+.main{margin-left:230px;padding:25px;min-height:100vh;}
+
+/* TOPBAR SETTING */
+.topbar-setting{position: fixed; top: 20px; right: 20px; z-index: 1000; user-select: none;}
+.topbar-setting span{
+    background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 999px;
+    cursor: pointer; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.topbar-setting span:hover{
+    transform: translateY(-1px); box-shadow: var(--shadow-hover); background: var(--primary-hover);
+}
+.topbar-dropdown{
+    position: absolute; top:44px; right:0; display:none; flex-direction: column;
+    min-width:170px; background:#fff; border-radius:12px; box-shadow:0 14px 30px rgba(0,0,0,.18); overflow:hidden; z-index:1001;
+}
+.topbar-dropdown a, .topbar-dropdown button{
+    all: unset; padding:12px 16px; cursor:pointer; color:var(--text); font-size:.9em; transition:background .2s, color .2s;
+}
+.topbar-dropdown a:hover, .topbar-dropdown button:hover{background:var(--primary-hover); color:#fff;}
+
+/* ALERT */
+.alert{padding:12px 15px;border-radius:var(--radius);margin-bottom:20px;font-weight:500;text-align:center;}
+.alert.success{background:#dcfce7;color:#166534;}
+.alert.error{background:#fee2e2;color:#991b1b;}
+
+/* SCAN BOX */
+.scan-box{background:var(--card); padding:20px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:25px; text-align:center;}
+#cameraContainer{
+    width:100%; max-width:400px; margin:0 auto; 
+    border:2px dashed var(--primary); border-radius:var(--radius); height:300px; 
+    position:relative; overflow:hidden;
+}
+#cameraContainer video{
+    position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;
+}
+.scan-result{margin-bottom:15px;font-weight:600;color:var(--primary);}
+
+/* BUTTON */
+button{background:var(--primary); color:#fff; border:none; padding:10px 18px; border-radius:var(--radius); cursor:pointer; margin:5px 2px; transition:.2s;}
+button:hover{background:var(--primary-hover); transform:translateY(-2px);}
+
+/* FORM */
+form{background:var(--card); padding:20px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:25px;}
+form label{display:block;margin-bottom:6px;font-weight:600;}
+form input, form select{width:100%; padding:10px; margin-bottom:15px; border-radius:var(--radius); border:1px solid #d1d5db; font-size:14px; transition:0.2s;}
+form input:focus, form select:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(91,75,138,0.15);}
+
+/* DARK MODE */
+body.dark{
+    background:#121212; color:#e5e7eb;
+}
+body.dark .sidebar{background:#020617;}
+body.dark .topbar-dropdown{background:#020617;color:#fff;}
+body.dark .topbar-dropdown a, body.dark .topbar-dropdown button{color:#e5e7eb;}
+body.dark .topbar-dropdown a:hover, body.dark .topbar-dropdown button:hover{background:#1e293b;}
+body.dark form, body.dark .scan-box{background:#1f2937;color:#e5e7eb;}
+body.dark input, body.dark select{background:#020617;color:#e5e7eb;border:1px solid #334155;}
+body.dark .scan-result{color:#93c5fd;}
+body.dark button{background:#5b4b8a;}
+body.dark button:hover{background:#7864b1;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Gudang Barang Barcode</h2>
+    <a href="/dashboard_user_chandra">Dashboard</a>
+    <a href="/transaksi_user_chandra">Scan</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+<h2>📦 Transaksi Barang (Scan Barcode)</h2>
+
+<!-- TOPBAR SETTING -->
+    <div class="topbar-setting">
+        <span onclick="toggleDropdown(event)">⚙ Setting</span>
+        <div class="topbar-dropdown" id="settingDropdown" onclick="event.stopPropagation()">
+            <a href="/logout">Logout</a>
+            <a href="#" onclick="toggleDarkMode()">🌙 Dark / Light Mode</a>
+        </div>
+    </div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="scan-box">
+    <div id="cameraContainer"></div>
+    <p class="scan-result">Hasil Scan: <span id="hasil_barcode">-</span></p>
+    <button type="button" onclick="startScanner()">Mulai Scan</button>
+    <button type="button" onclick="stopScanner()">Stop Scan</button>
+</div>
+
+<form id="formTransaksi" method="POST">
+    <label>Barcode Barang</label>
+    <input type="text" id="barcode_chandra" name="barcode_chandra" value="{{ barcode or '' }}" required>
+
+    <label>Nama Barang</label>
+    <input type="text" id="nama_barang_chandra" name="nama_barang_chandra" value="{{ nama_barang or '' }}" required>
+
+    <label>Jenis Transaksi</label>
+    <select name="jenis_chandra" required>
+        <option value="MASUK">Barang Masuk</option>
+        <option value="KELUAR">Barang Keluar</option>
+    </select>
+
+    <label>Jenis Barang</label>
+    <select name="kategori_chandra" required>
+        <option value="makanan">Makanan</option>
+        <option value="minuman">Minuman</option>
+        <option value="pakaian">Pakaian</option>
+        <option value="elektronik">Elektronik</option>
+    </select>
+
+    <label>Jumlah</label>
+    <input type="number" name="jumlah_chandra" min="1" required>
+
+    <button type="submit">Simpan Transaksi</button>
+</form>
+</div>
+
+<script>
+function toggleDropdown(){
+    const dropdown=document.getElementById('settingDropdown');
+    dropdown.style.display=dropdown.style.display==="flex"?"none":"flex";
+    dropdown.style.flexDirection="column";
+}
+
+let scanning=false;
+let scanningProcessed=false;
+
+function startScanner(){
+    if(scanning) return;
+    scanning=true;
+    scanningProcessed=false;
+
+    Quagga.init({
+        inputStream:{
+            name: "Live",
+            type: "LiveStream",
+            target: document.querySelector('#cameraContainer'),
+            constraints:{ facingMode:"environment" }
+        },
+        decoder:{ readers:["code_128_reader","ean_reader","ean_8_reader","upc_reader"] },
+        locate:true
+    }, function(err){
+        if(err){ alert("Gagal akses kamera: "+err); scanning=false; return; }
+        Quagga.start();
+    });
+
+    Quagga.onDetected(function(result){
+        if(result && result.codeResult && result.codeResult.code && !scanningProcessed){
+            scanningProcessed = true;
+            let code=result.codeResult.code;
+            document.getElementById("barcode_chandra").value = code;
+            document.getElementById("hasil_barcode").innerText = code;
+
+            // Jika mau, bisa otomatis isi nama barang default
+            document.getElementById("nama_barang_chandra").value = "Barang Scan " + code;
+        }
+    });
+}
+
+function stopScanner(){
+    if(scanning){
+        Quagga.stop();
+        scanning=false;
+
+        // Hilangkan video tapi border tetap ada
+        const container = document.getElementById('cameraContainer');
+        container.innerHTML = ''; 
+    }
+}
+/* ===== DROPDOWN ===== */
+function toggleDropdown(e){
+    e.stopPropagation();
+    const dropdown=document.getElementById('settingDropdown');
+    dropdown.style.display=dropdown.style.display==="flex"?"none":"flex";
+    dropdown.style.flexDirection="column";
+}
+document.addEventListener("click",()=>document.getElementById("settingDropdown").style.display="none");
+
+/* ===== DARK MODE ===== */
+function toggleDarkMode(){
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+</script>
+</body>
+</html>
